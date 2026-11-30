@@ -38,6 +38,7 @@ namespace Obscure
         public readonly List<StatModifier> permanentModifiers = new List<StatModifier>();
         public readonly List<StatModifier> temporaryModifiers = new List<StatModifier>();
         public readonly ElementalResistanceProfile elementalResistances = new ElementalResistanceProfile();
+        public Affinities SpecialAffinities { get; private set; } = Affinities.None;
         public readonly DamageModifierSet damageModifiers = new DamageModifierSet();
 
         Stats permanentLegacyBonuses;
@@ -348,6 +349,52 @@ namespace Obscure
                 if (p != null) eqAbil = eqAbil.Plus(p.abilityBonuses);
             abilities.equipmentBonuses = eqAbil;
             abilities.racialModifiers = race != null ? race.ResolveRacialModifiers(racialBonusChoice, lineageId) : AbilityScores.Zero;
+
+            // Rebuild unified player ElementalResistanceProfile (-75%..+75%) and SpecialAffinities (Null/Drain/Reflect).
+            elementalResistances.Clear();
+            var innateClassAff = (affinities != null && affinities != Affinities.None)
+                ? affinities
+                : (classDef?.affinities ?? Affinities.None);
+            var innateRaceAff = race != null ? race.ResolveAffinities(lineageId) : Affinities.None;
+            foreach (var et in ElementTypes.All)
+            {
+                var legacyEl = et.ToLegacyElement();
+                float innate = (innateClassAff != null ? innateClassAff.InnateResistanceFor(legacyEl) : 0f)
+                             + (innateRaceAff != null ? innateRaceAff.InnateResistanceFor(legacyEl) : 0f);
+                if (Math.Abs(innate) > 1e-6f)
+                    elementalResistances.AddStatsResistance(et, innate);
+            }
+
+            var specialSources = new List<Affinities> { innateClassAff, innateRaceAff };
+            foreach (var eq in equipped.Values)
+            {
+                if (eq == null) continue;
+                if (eq.elementalResistances != null)
+                {
+                    for (int i = 0; i < eq.elementalResistances.Length; i++)
+                    {
+                        var r = eq.elementalResistances[i];
+                        if (r.element.IsValidElement() && Math.Abs(r.amount) > 1e-6f)
+                            elementalResistances.AddEquipmentResistance(r.element, r.amount);
+                    }
+                }
+                if (eq.affinities != null) specialSources.Add(eq.affinities);
+            }
+            foreach (var p in passives)
+            {
+                if (p == null) continue;
+                if (p.elementalResistances != null)
+                {
+                    for (int i = 0; i < p.elementalResistances.Length; i++)
+                    {
+                        var r = p.elementalResistances[i];
+                        if (r.element.IsValidElement() && Math.Abs(r.amount) > 1e-6f)
+                            elementalResistances.AddOtherResistance(r.element, r.amount);
+                    }
+                }
+                if (p.affinities != null) specialSources.Add(p.affinities);
+            }
+            SpecialAffinities = Affinities.CombineSpecialOnly(specialSources.ToArray());
 
             int oldMaxHp = Derived.maxHp;
             int oldMaxMp = Derived.maxMp;

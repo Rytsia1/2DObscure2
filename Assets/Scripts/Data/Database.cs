@@ -291,10 +291,10 @@ namespace Obscure
         // ---- Dragonborn Lineages (GDD Bab 6 §5.5) ----
         public static readonly Dictionary<string, DragonbornLineageDef> DragonbornLineages = Index(new[]
         {
-            new DragonbornLineageDef { id = "crimson", name = "Crimson", lineage = DragonbornLineage.Crimson, element = Element.Fire, abilityModifiers = new AbilityScores(2, 0, 0, 0, 0, 0) },
-            new DragonbornLineageDef { id = "stone", name = "Stone", lineage = DragonbornLineage.Stone, element = Element.Physical, abilityModifiers = new AbilityScores(2, 0, 0, 0, 0, 0) },
-            new DragonbornLineageDef { id = "azure", name = "Azure", lineage = DragonbornLineage.Azure, element = Element.Lightning, abilityModifiers = new AbilityScores(0, 0, 0, 0, 0, 2) },
-            new DragonbornLineageDef { id = "frost", name = "Frost", lineage = DragonbornLineage.Frost, element = Element.Ice, abilityModifiers = new AbilityScores(0, 0, 0, 0, 0, 2) }
+            new DragonbornLineageDef { id = "crimson", name = "Crimson", lineage = DragonbornLineage.Crimson, element = Element.Fire, abilityModifiers = new AbilityScores(2, 0, 0, 0, 0, 0), affinities = new Affinities { weak = new[] { Element.Ice }, resist = new[] { Element.Fire } } },
+            new DragonbornLineageDef { id = "stone", name = "Stone", lineage = DragonbornLineage.Stone, element = Element.Physical, abilityModifiers = new AbilityScores(2, 0, 0, 0, 0, 0), affinities = new Affinities { weak = new[] { Element.Wind }, resist = new[] { Element.Earth } } },
+            new DragonbornLineageDef { id = "azure", name = "Azure", lineage = DragonbornLineage.Azure, element = Element.Lightning, abilityModifiers = new AbilityScores(0, 0, 0, 0, 0, 2), affinities = new Affinities { weak = new[] { Element.Earth }, resist = new[] { Element.Lightning } } },
+            new DragonbornLineageDef { id = "frost", name = "Frost", lineage = DragonbornLineage.Frost, element = Element.Ice, abilityModifiers = new AbilityScores(0, 0, 0, 0, 0, 2), affinities = new Affinities { weak = new[] { Element.Fire }, resist = new[] { Element.Ice } } }
         }, l => l.id);
 
         public static readonly Dictionary<string, RaceDef> Races = Index(new[]
@@ -321,6 +321,7 @@ namespace Obscure
             {
                 id = "elf", name = "Elf", isPlayable = true,
                 description = "Swift hunters attuned to the twilight beneath the world.",
+                affinities = new Affinities { resist = new[] { Element.Wind } },
                 abilityModifiers = new AbilityScores(0, 2, 0, 0, 0, 0), // Elven Grace default: +2 DEX (choice: DEX or INT)
                 bonusPickCount = 1,
                 bonusOptions = new[]
@@ -335,6 +336,7 @@ namespace Obscure
             {
                 id = "dwarf", name = "Dwarf", isPlayable = true,
                 description = "Stout delve-folk forged for endurance in the deep.",
+                affinities = new Affinities { resist = new[] { Element.Earth } },
                 abilityModifiers = new AbilityScores(0, 0, 2, 0, 0, 0), // Dwarven Constitution: +2 VIT (fixed)
                 racialFeat = new RacialFeatDef { id = "iron_resolve", name = "Iron Resolve", description = "All Damage Taken -30% and Break Power received -50% until next turn (CD 3)." },
                 racialUtility = new RacialUtilityDef { id = "stonecraft", name = "Stonecraft", description = "Instinctive knowledge of subterranean structures.", utilityTag = "mineral" }
@@ -369,6 +371,7 @@ namespace Obscure
             {
                 id = "liichtian", name = "Liichtian", isPlayable = true,
                 description = "Mortals of celestial heritage who carry astral light into the abyss.",
+                affinities = new Affinities { weak = new[] { Element.Dark }, resist = new[] { Element.Holy } },
                 abilityModifiers = new AbilityScores(0, 0, 0, 0, 2, 0), // Celestial Wisdom default: +2 WIS (choice: WIS or CHA)
                 bonusPickCount = 1,
                 bonusOptions = new[]
@@ -383,6 +386,7 @@ namespace Obscure
             {
                 id = "merfolk", name = "Merfolk", isPlayable = true,
                 description = "Denizens of the sunken depths who command protective tides.",
+                affinities = new Affinities { weak = new[] { Element.Lightning }, resist = new[] { Element.Water } },
                 abilityModifiers = new AbilityScores(0, 0, 0, 0, 2, 0), // Aquatic Affinity default: +2 WIS (choice: WIS or DEX)
                 bonusPickCount = 1,
                 bonusOptions = new[]
@@ -623,7 +627,7 @@ namespace Obscure
 
                 classMechanics = new[] { "Weapon Techniques" },
 
-                affinities = new Affinities { resist = new[] { Element.Dark } },
+                affinities = new Affinities { weak = new[] { Element.Lightning }, resist = new[] { Element.Dark } },
 
                 sprite = Art.Fighter,
 
@@ -805,7 +809,9 @@ namespace Obscure
 
                 baseInitiative = 9,
 
-                baseBreakPower = 22, breakPowerScaling = 3.5f
+                baseBreakPower = 22, breakPowerScaling = 3.5f,
+
+                affinities = new Affinities { weak = new[] { Element.Ice }, resist = new[] { Element.Fire } }
 
             },
 
@@ -957,7 +963,9 @@ namespace Obscure
 
                 baseInitiative = 14,
 
-                baseBreakPower = 21, breakPowerScaling = 3.5f
+                baseBreakPower = 21, breakPowerScaling = 3.5f,
+
+                affinities = new Affinities { weak = new[] { Element.Dark }, resist = new[] { Element.Wind } }
 
             },
 
@@ -1091,7 +1099,7 @@ namespace Obscure
 
                 classMechanics = new[] { "Exploit" },
 
-                affinities = Affinities.None,
+                affinities = new Affinities { weak = new[] { Element.Earth }, resist = new[] { Element.Wind } },
 
                 sprite = Art.Rogue,
 
@@ -1281,7 +1289,9 @@ namespace Obscure
 
                 baseInitiative = 14,
 
-                baseBreakPower = 17, breakPowerScaling = 2.5f
+                baseBreakPower = 17, breakPowerScaling = 2.5f,
+
+                affinities = new Affinities { weak = new[] { Element.Fire }, resist = new[] { Element.Earth } }
 
             },
 
@@ -1415,7 +1425,7 @@ namespace Obscure
 
                 classMechanics = new[] { "Divine Protection" },
 
-                affinities = new Affinities { resist = new[] { Element.Dark } },
+                affinities = new Affinities { weak = new[] { Element.Earth }, resist = new[] { Element.Dark } },
 
                 sprite = Art.Healer,
 
@@ -1735,7 +1745,7 @@ namespace Obscure
 
                 classMechanics = new[] { "Pact Effects" },
 
-                affinities = new Affinities { resist = new[] { Element.Dark } },
+                affinities = new Affinities { weak = new[] { Element.Holy }, resist = new[] { Element.Dark } },
 
                 sprite = Art.Warlock,
 
@@ -1913,7 +1923,9 @@ namespace Obscure
 
                 baseInitiative = 10,
 
-                baseBreakPower = 17, breakPowerScaling = 2.5f
+                baseBreakPower = 17, breakPowerScaling = 2.5f,
+
+                affinities = new Affinities { weak = new[] { Element.Fire }, resist = new[] { Element.Water } }
 
             },
 
@@ -1945,7 +1957,7 @@ namespace Obscure
 
                 classMechanics = new[] { "Guardian Interpose", "Fortified Guard" },
 
-                affinities = new Affinities { resist = new[] { Element.Dark } },
+                affinities = new Affinities { weak = new[] { Element.Lightning }, resist = new[] { Element.Dark } },
 
                 sprite = Art.Knight,
 
@@ -2051,7 +2063,7 @@ namespace Obscure
 
                 classMechanics = new[] { "Sacred Restoration", "Protective Litany" },
 
-                affinities = new Affinities { resist = new[] { Element.Dark } },
+                affinities = new Affinities { weak = new[] { Element.Earth }, resist = new[] { Element.Dark } },
 
                 sprite = Art.Healer,
 
@@ -6015,6 +6027,70 @@ namespace Obscure
 
                 baseMinValue = 5, baseMaxValue = 15, descriptionFormat = "+{0} Max MP"
 
+            },
+            new AffixDef
+            {
+                id = "affix_res_fire", name = "Fire Resistance", category = AffixCategory.ElementalResistance,
+                modifierType = AffixModifierType.Percent, isElementalResistance = true, resistanceElement = ElementType.Fire,
+                baseMinValue = 4, baseMaxValue = 10, minRarity = EquipmentRarity.Uncommon,
+                validSlots = new[] { EquipmentSlot.HeadArmor, EquipmentSlot.BodyArmor, EquipmentSlot.LegArmor, EquipmentSlot.FootArmor, EquipmentSlot.Accessory1, EquipmentSlot.Accessory2 },
+                descriptionFormat = "+{0} Fire Resistance"
+            },
+            new AffixDef
+            {
+                id = "affix_res_ice", name = "Ice Resistance", category = AffixCategory.ElementalResistance,
+                modifierType = AffixModifierType.Percent, isElementalResistance = true, resistanceElement = ElementType.Ice,
+                baseMinValue = 4, baseMaxValue = 10, minRarity = EquipmentRarity.Uncommon,
+                validSlots = new[] { EquipmentSlot.HeadArmor, EquipmentSlot.BodyArmor, EquipmentSlot.LegArmor, EquipmentSlot.FootArmor, EquipmentSlot.Accessory1, EquipmentSlot.Accessory2 },
+                descriptionFormat = "+{0} Ice Resistance"
+            },
+            new AffixDef
+            {
+                id = "affix_res_lightning", name = "Lightning Resistance", category = AffixCategory.ElementalResistance,
+                modifierType = AffixModifierType.Percent, isElementalResistance = true, resistanceElement = ElementType.Lightning,
+                baseMinValue = 4, baseMaxValue = 10, minRarity = EquipmentRarity.Uncommon,
+                validSlots = new[] { EquipmentSlot.HeadArmor, EquipmentSlot.BodyArmor, EquipmentSlot.LegArmor, EquipmentSlot.FootArmor, EquipmentSlot.Accessory1, EquipmentSlot.Accessory2 },
+                descriptionFormat = "+{0} Lightning Resistance"
+            },
+            new AffixDef
+            {
+                id = "affix_res_earth", name = "Earth Resistance", category = AffixCategory.ElementalResistance,
+                modifierType = AffixModifierType.Percent, isElementalResistance = true, resistanceElement = ElementType.Earth,
+                baseMinValue = 4, baseMaxValue = 10, minRarity = EquipmentRarity.Uncommon,
+                validSlots = new[] { EquipmentSlot.HeadArmor, EquipmentSlot.BodyArmor, EquipmentSlot.LegArmor, EquipmentSlot.FootArmor, EquipmentSlot.Accessory1, EquipmentSlot.Accessory2 },
+                descriptionFormat = "+{0} Earth Resistance"
+            },
+            new AffixDef
+            {
+                id = "affix_res_wind", name = "Wind Resistance", category = AffixCategory.ElementalResistance,
+                modifierType = AffixModifierType.Percent, isElementalResistance = true, resistanceElement = ElementType.Wind,
+                baseMinValue = 4, baseMaxValue = 10, minRarity = EquipmentRarity.Uncommon,
+                validSlots = new[] { EquipmentSlot.HeadArmor, EquipmentSlot.BodyArmor, EquipmentSlot.LegArmor, EquipmentSlot.FootArmor, EquipmentSlot.Accessory1, EquipmentSlot.Accessory2 },
+                descriptionFormat = "+{0} Wind Resistance"
+            },
+            new AffixDef
+            {
+                id = "affix_res_water", name = "Water Resistance", category = AffixCategory.ElementalResistance,
+                modifierType = AffixModifierType.Percent, isElementalResistance = true, resistanceElement = ElementType.Water,
+                baseMinValue = 4, baseMaxValue = 10, minRarity = EquipmentRarity.Uncommon,
+                validSlots = new[] { EquipmentSlot.HeadArmor, EquipmentSlot.BodyArmor, EquipmentSlot.LegArmor, EquipmentSlot.FootArmor, EquipmentSlot.Accessory1, EquipmentSlot.Accessory2 },
+                descriptionFormat = "+{0} Water Resistance"
+            },
+            new AffixDef
+            {
+                id = "affix_res_holy", name = "Holy Resistance", category = AffixCategory.ElementalResistance,
+                modifierType = AffixModifierType.Percent, isElementalResistance = true, resistanceElement = ElementType.Holy,
+                baseMinValue = 4, baseMaxValue = 10, minRarity = EquipmentRarity.Uncommon,
+                validSlots = new[] { EquipmentSlot.HeadArmor, EquipmentSlot.BodyArmor, EquipmentSlot.LegArmor, EquipmentSlot.FootArmor, EquipmentSlot.Accessory1, EquipmentSlot.Accessory2 },
+                descriptionFormat = "+{0} Holy Resistance"
+            },
+            new AffixDef
+            {
+                id = "affix_res_shadow", name = "Shadow Resistance", category = AffixCategory.ElementalResistance,
+                modifierType = AffixModifierType.Percent, isElementalResistance = true, resistanceElement = ElementType.Shadow,
+                baseMinValue = 4, baseMaxValue = 10, minRarity = EquipmentRarity.Uncommon,
+                validSlots = new[] { EquipmentSlot.HeadArmor, EquipmentSlot.BodyArmor, EquipmentSlot.LegArmor, EquipmentSlot.FootArmor, EquipmentSlot.Accessory1, EquipmentSlot.Accessory2 },
+                descriptionFormat = "+{0} Shadow Resistance"
             }
 
         }, a => a.id);

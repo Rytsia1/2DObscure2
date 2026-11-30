@@ -62,6 +62,51 @@ namespace Obscure
             _ => 1f,
         };
 
+        // Base resistance contribution for unified player elemental math: Weak = -50%, Resist = +50%, others = 0%.
+        public float InnateResistanceFor(Element e)
+        {
+            if (Array.IndexOf(weak, e) >= 0) return ElementalResistanceProfile.InnateWeakResistance;
+            if (Array.IndexOf(resist, e) >= 0) return ElementalResistanceProfile.InnateResistResistance;
+            return 0f;
+        }
+
+        // Merges special override affinities (Reflect > Drain > Immune) across multiple sources without duplicating Weak/Resist.
+        public static Affinities CombineSpecialOnly(params Affinities[] sources)
+        {
+            var immuneList = new List<Element>();
+            var drainList = new List<Element>();
+            var reflectList = new List<Element>();
+
+            foreach (var el in AffinityResolver.AllElements)
+            {
+                bool hasReflect = false, hasDrain = false, hasImmune = false;
+                if (sources != null)
+                {
+                    for (int i = 0; i < sources.Length; i++)
+                    {
+                        var s = sources[i];
+                        if (s == null) continue;
+                        if (s.reflect != null && Array.IndexOf(s.reflect, el) >= 0) hasReflect = true;
+                        if (s.drain != null && Array.IndexOf(s.drain, el) >= 0) hasDrain = true;
+                        if (s.immune != null && Array.IndexOf(s.immune, el) >= 0) hasImmune = true;
+                    }
+                }
+                if (hasReflect) reflectList.Add(el);
+                else if (hasDrain) drainList.Add(el);
+                else if (hasImmune) immuneList.Add(el);
+            }
+
+            if (immuneList.Count == 0 && drainList.Count == 0 && reflectList.Count == 0)
+                return None;
+
+            return new Affinities
+            {
+                immune = immuneList.ToArray(),
+                drain = drainList.ToArray(),
+                reflect = reflectList.ToArray(),
+            };
+        }
+
         // "WK:FIR,HOL RS:ICE" for target tooltips.
         public string Describe()
         {

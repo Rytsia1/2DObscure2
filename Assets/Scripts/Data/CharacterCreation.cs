@@ -53,6 +53,7 @@ namespace Obscure
         public int bonusPickCount; // 0 = fixed or lineage; 1 = pick 1 (Elf/Liichtian/Merfolk); 2 = pick 2 distinct (Human)
         public RacialFeatDef racialFeat;
         public RacialUtilityDef racialUtility;
+        public Affinities affinities;
         public EquipmentRestriction restrictions;
 
         // Legacy fields preserved for backward compatibility with existing tests
@@ -81,6 +82,17 @@ namespace Obscure
 
         public string DefaultLineageId() =>
             usesLineage ? (!string.IsNullOrEmpty(lineageId) ? lineageId : "crimson") : null;
+
+        public Affinities ResolveAffinities(string chosenLineageId = null)
+        {
+            if (usesLineage)
+            {
+                string lid = !string.IsNullOrEmpty(chosenLineageId) ? chosenLineageId : DefaultLineageId();
+                if (!string.IsNullOrEmpty(lid) && Database.DragonbornLineages.TryGetValue(lid, out var lin) && lin.affinities != null)
+                    return lin.affinities;
+            }
+            return affinities ?? Affinities.None;
+        }
 
         public string ValidateRacialChoice(Ability[] chosenAbilities, string chosenLineageId)
         {

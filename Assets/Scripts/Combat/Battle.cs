@@ -1090,7 +1090,7 @@ namespace Obscure
                 Say($"{t.name} perfectly parries!");
                 return new Hit { target = t, amount = 0, blocked = true };
             }
-            var effect = AffinityResolver.Get(t, element);
+            float affinityMult = AffinityResolver.GetDamageMultiplier(t, element, out var effect);
             var codexEv = RecordCodexElement(t, element);
             if (effect == Effectiveness.Immune)
             {
@@ -1099,7 +1099,7 @@ namespace Obscure
             }
             bool isDrainOrReflect = effect == Effectiveness.Drain || effect == Effectiveness.Reflect;
             if (!isDrainOrReflect)
-                amount = Math.Max(1, (int)Math.Round(amount * AffinityResolver.DamageMultiplier(effect)));
+                amount = Math.Max(1, (int)Math.Round(amount * affinityMult));
             else
                 amount = Math.Max(1, amount);
             string note = effect == Effectiveness.Weak ? " - weakness!" : effect == Effectiveness.Resist ? " - resisted" : "";
@@ -1346,7 +1346,7 @@ namespace Obscure
             if (attacker == null || !attacker.Alive)
                 return new Hit { target = reflector, amount = 0, effect = Effectiveness.Reflect, element = element, reflected = true };
 
-            var selfEff = AffinityResolver.Get(attacker, element);
+            float selfMult = AffinityResolver.GetDamageMultiplier(attacker, element, out var selfEff);
             if (selfEff == Effectiveness.Immune)
             {
                 Say($"{attacker.name} is immune to the reflected {element}!");
@@ -1361,7 +1361,8 @@ namespace Obscure
                 Say($"{attacker.name} drains the reflected {element} for {healAmt} HP!");
                 return new Hit { target = reflector, amount = 0, effect = Effectiveness.Reflect, element = element, reflected = true, reflectedTarget = attacker, reflectedAmount = 0 };
             }
-            float selfMult = selfEff == Effectiveness.Reflect ? 1f : AffinityResolver.DamageMultiplier(selfEff);
+            if (selfEff == Effectiveness.Reflect)
+                selfMult = 1f;
             float curseMult = attacker.StatusController != null ? attacker.StatusController.GetDamageTakenMultiplier() : 1f;
             int scaled = Math.Max(1, (int)Math.Round(normalDamage * selfMult * curseMult));
             int cap = Math.Max(1, (int)Math.Floor(attacker.Stats.maxHp * AffinityResolver.ReflectCapPct));

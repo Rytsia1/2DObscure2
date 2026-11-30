@@ -16,6 +16,7 @@ namespace Obscure
         public DragonbornLineage lineage;
         public Element element;
         public AbilityScores abilityModifiers;
+        public Affinities affinities;
     }
     public enum NodeType { Battle, Elite, Event, Treasure, Rest, Boss, Shop }
     public enum SkillKind { Physical, Magic, Heal, Support }

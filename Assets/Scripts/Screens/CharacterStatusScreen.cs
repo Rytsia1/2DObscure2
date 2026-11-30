@@ -490,14 +490,19 @@ namespace Obscure
             var resCol = ColumnBox(298, 0);
             resCol.Add(SectionTitle("Resistances"));
             var resGrid = new VisualElement { style = { flexDirection = FlexDirection.Row, flexWrap = Wrap.Wrap } };
-            var entries = new List<(Element el, float v, string note)> { (Element.Physical, 0f, "") };
+            var entries = new List<(Element el, float v, Effectiveness special, string note)>();
+            entries.Add((Element.Physical, 0f, u.SpecialAffinities.Against(Element.Physical), ""));
             foreach (ElementType et in Enum.GetValues(typeof(ElementType)))
             {
                 if (et == ElementType.None) continue;
+                var el = ToElement(et);
+                var sp = u.SpecialAffinities.Against(el);
                 float v = u.elementalResistances.GetFinalResistance(et);
-                entries.Add((ToElement(et), v, v > 0 ? "RES" : v < 0 ? "WK" : ""));
+                var cls = u.elementalResistances.ClassifyEffectiveness(et);
+                string note = cls == Effectiveness.Resist ? "RES" : cls == Effectiveness.Weak ? "WK" : "";
+                entries.Add((el, v, sp, note));
             }
-            foreach (var (el, v, note) in entries)
+            foreach (var (el, v, special, note) in entries)
             {
                 var cell = new VisualElement { style = { width = 148, height = 32, flexDirection = FlexDirection.Row, alignItems = UnityEngine.UIElements.Align.Center, overflow = Overflow.Hidden } };
                 string code = Palette.ElementCode(el);
@@ -509,11 +514,34 @@ namespace Obscure
                     chip.style.flexShrink = 0;
                     cell.Add(chip);
                 }
-                string pct = v == 0 ? "0%" : $"{(v > 0 ? "+" : "-")}{Mathf.RoundToInt(Mathf.Abs(v) * 100)}%";
                 string elName = Palette.ElementName(el).ToUpperInvariant();
-                var pctLbl = new UiLabel(note != "" ? $"{elName} {pct} {note}" : $"{elName} {pct}");
+                string labelText;
+                Color labelCol;
+                if (special == Effectiveness.Reflect)
+                {
+                    labelText = $"{elName} RFL";
+                    labelCol = Palette.ArcaneViolet;
+                }
+                else if (special == Effectiveness.Drain)
+                {
+                    labelText = $"{elName} DRN";
+                    labelCol = Palette.Ok;
+                }
+                else if (special == Effectiveness.Immune)
+                {
+                    labelText = $"{elName} NULL";
+                    labelCol = Palette.Gold1;
+                }
+                else
+                {
+                    int pctInt = Mathf.RoundToInt(v * 100f);
+                    string pct = pctInt == 0 ? "0%" : $"{(pctInt > 0 ? "+" : "-")}{Mathf.Abs(pctInt)}%";
+                    labelText = note != "" ? $"{elName} {pct} {note}" : $"{elName} {pct}";
+                    labelCol = pctInt > 0 ? Palette.Ok : pctInt < 0 ? Palette.Err : Palette.Mist1;
+                }
+                var pctLbl = new UiLabel(labelText);
                 pctLbl.style.fontSize = 12;
-                pctLbl.style.color = v > 0 ? Palette.Ok : v < 0 ? Palette.Err : Palette.Mist1;
+                pctLbl.style.color = labelCol;
                 cell.Add(pctLbl);
                 resGrid.Add(cell);
             }

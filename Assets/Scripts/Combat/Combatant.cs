@@ -184,7 +184,7 @@ namespace Obscure
 
             AffinityProfile = enemy?.affinityProfile != null
                 ? enemy.affinityProfile.Clone()
-                : EnemyAffinityProfile.FromLegacyAffinities(unit?.affinities);
+                : EnemyAffinityProfile.FromLegacyAffinities(side == Side.Party ? unit?.SpecialAffinities : unit?.affinities);
             ElementalResistances = unit?.elementalResistances != null
                 ? unit.elementalResistances.Clone()
                 : new ElementalResistanceProfile();

@@ -1080,6 +1080,27 @@ namespace Obscure
         Cursed = 1
     }
 
+    [Serializable]
+    public struct ElementalResistanceBonus
+    {
+        public ElementType element;
+        public float amount; // fractional resistance, e.g. +0.08f = +8%, -0.08f = -8%
+
+        public ElementalResistanceBonus(ElementType element, float amount)
+        {
+            this.element = element;
+            this.amount = amount;
+        }
+
+        public static ElementalResistanceBonus[] All(float amount)
+        {
+            var arr = new ElementalResistanceBonus[ElementTypes.All.Length];
+            for (int i = 0; i < ElementTypes.All.Length; i++)
+                arr[i] = new ElementalResistanceBonus(ElementTypes.All[i], amount);
+            return arr;
+        }
+    }
+
     // Data-driven Equipment definition supporting 8 slots, Strict Weapon Compatibility, Weapon Properties, and Restrictions.
     [Serializable]
     public class EquipmentDef
@@ -1119,6 +1140,8 @@ namespace Obscure
         public int magicDefense;
         public AbilityScores abilityBonuses;
         public StatModifier[] modifiers = Array.Empty<StatModifier>();
+        public ElementalResistanceBonus[] elementalResistances = Array.Empty<ElementalResistanceBonus>();
+        public Affinities affinities;
         public EquipmentRestriction restrictions;
 
         // Inventory & Equipment System progression and economy properties
@@ -1251,6 +1274,8 @@ namespace Obscure
         public int maxRank = 3;
         public AbilityScores abilityBonuses;
         public StatModifier[] modifiers = Array.Empty<StatModifier>();
+        public ElementalResistanceBonus[] elementalResistances = Array.Empty<ElementalResistanceBonus>();
+        public Affinities affinities;
 
         // Configurable Starter Passive effect parameters (Section 5 & Section 9)
         public int weaponAttackPowerBonus;         // Fighter — Weapon Proficiency

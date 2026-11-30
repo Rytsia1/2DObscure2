@@ -281,6 +281,23 @@ namespace Obscure
                         if (eq.EffectivePhysicalDefense > 0) stats.Add(("DEF", $"+{eq.EffectivePhysicalDefense}"));
                         if (eq.EffectiveMagicDefense > 0) stats.Add(("MDEF", $"+{eq.EffectiveMagicDefense}"));
                         if (eq.EffectiveBreakPowerModifier > 0) stats.Add(("BRK", $"+{eq.EffectiveBreakPowerModifier}"));
+                        var baseRes = def?.elementalResistances;
+                        if (baseRes != null && baseRes.Length > 0)
+                        {
+                            if (baseRes.Length == ElementTypes.All.Length && baseRes.All(x => Mathf.Abs(x.amount - baseRes[0].amount) < 1e-4f))
+                            {
+                                int pct = Mathf.RoundToInt(baseRes[0].amount * 100f);
+                                stats.Add(("ALL RES", $"{(pct >= 0 ? "+" : "")}{pct}%"));
+                            }
+                            else
+                            {
+                                foreach (var rEntry in baseRes)
+                                {
+                                    int pct = Mathf.RoundToInt(rEntry.amount * 100f);
+                                    stats.Add(($"{rEntry.element.ShortName()} RES", $"{(pct >= 0 ? "+" : "")}{pct}%"));
+                                }
+                            }
+                        }
                         stats.Add(("UPGRADE", $"+{eq.upgradeLevel}"));
                         dAffix = eq.affixes != null && eq.affixes.Count > 0 ? string.Join("\n", eq.affixes.Select(a => "• " + a.GetDescription())).ToUpperInvariant() : "NO AFFIXES";
                         var se = eq.SpecialEffect;

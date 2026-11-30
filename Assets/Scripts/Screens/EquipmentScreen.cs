@@ -455,8 +455,27 @@ namespace Obscure
             cmpScroll.Add(new UiLabel("AFFIXES & EFFECTS") { style = { fontSize = 12, color = Palette.Mist3, marginTop = 10, marginBottom = 4 } });
             var lines = new List<(string text, Color color)>();
             var eqAff = eqInst?.affixes?.Select(x => x.GetDescription().ToUpperInvariant()).ToList() ?? new List<string>();
+            static List<string> FormatBaseElemRes(EquipmentInstance inst, EquipmentDef def)
+            {
+                var src = inst?.Definition?.elementalResistances ?? def?.elementalResistances;
+                if (src == null || src.Length == 0) return new List<string>();
+                if (src.Length == ElementTypes.All.Length && src.All(x => Mathf.Abs(x.amount - src[0].amount) < 1e-4f))
+                {
+                    int pct = Mathf.RoundToInt(src[0].amount * 100f);
+                    return new List<string> { $"ALL ELEMENTAL RESISTANCE {(pct >= 0 ? "+" : "")}{pct}%" };
+                }
+                return src.Select(r =>
+                {
+                    int pct = Mathf.RoundToInt(r.amount * 100f);
+                    return $"{r.element.ToString().ToUpperInvariant()} RESISTANCE {(pct >= 0 ? "+" : "")}{pct}%";
+                }).ToList();
+            }
+            var eqRes = FormatBaseElemRes(eqInst, eqDef);
             if (cand != null)
             {
+                var cRes = FormatBaseElemRes(cand, cand.Definition);
+                lines.AddRange(eqRes.Except(cRes).Select(x => ("LOSE " + x, Down)));
+                lines.AddRange(cRes.Except(eqRes).Select(x => ("GAIN " + x, x.Contains("-") ? Down : Up)));
                 var cAff = cand.affixes?.Select(x => x.GetDescription().ToUpperInvariant()).ToList() ?? new List<string>();
                 lines.AddRange(eqAff.Except(cAff).Select(x => ("LOSE " + x, Down)));
                 lines.AddRange(cAff.Except(eqAff).Select(x => ("GAIN " + x, Up)));
@@ -467,6 +486,7 @@ namespace Obscure
             }
             else
             {
+                lines.AddRange(eqRes.Select(x => ("• " + x, x.Contains("-") ? Down : Up)));
                 lines.AddRange(eqAff.Select(x => ("• " + x, Palette.ArcaneViolet)));
                 if (eqInst?.SpecialEffect != null)
                     lines.Add(($"★ {eqInst.SpecialEffect.name}: {eqInst.SpecialEffect.description}".ToUpperInvariant(), Palette.Gold2));

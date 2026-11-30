@@ -32,6 +32,8 @@ namespace Obscure
         public bool isAbility;
         public Ability ability;
         public DerivedStatId derivedStat;
+        public bool isElementalResistance;
+        public ElementType resistanceElement;
         public float baseMinValue;
         public float baseMaxValue;
         public int weight = 10;
@@ -65,7 +67,7 @@ namespace Obscure
         public StatModifier ToStatModifier(string sourceName = "Affix")
         {
             var def = Definition;
-            if (def == null) return null;
+            if (def == null || def.isElementalResistance) return null;
 
             if (def.isAbility)
             {
@@ -77,6 +79,20 @@ namespace Obscure
                 float modVal = def.modifierType == AffixModifierType.Percent ? (value / 100f) : value;
                 return StatModifier.ForDerived(def.derivedStat, modVal, kind, ModifierSource.Equipment, sourceName);
             }
+        }
+
+        public bool TryGetElementalResistance(out ElementType element, out float fraction)
+        {
+            var def = Definition;
+            if (def != null && def.isElementalResistance && def.resistanceElement.IsValidElement())
+            {
+                element = def.resistanceElement;
+                fraction = value / 100f;
+                return true;
+            }
+            element = ElementType.None;
+            fraction = 0f;
+            return false;
         }
 
         public string GetDescription()
@@ -267,6 +283,35 @@ namespace Obscure
             return list;
         }
 
+        public List<ElementalResistanceBonus> GetAllElementalResistances()
+        {
+            var totals = new Dictionary<ElementType, float>();
+            void Add(ElementType elem, float delta)
+            {
+                if (!elem.IsValidElement() || Math.Abs(delta) < 1e-6f) return;
+                totals[elem] = totals.TryGetValue(elem, out float cur) ? cur + delta : delta;
+            }
+
+            var def = Definition;
+            if (def?.elementalResistances != null)
+            {
+                for (int i = 0; i < def.elementalResistances.Length; i++)
+                    Add(def.elementalResistances[i].element, def.elementalResistances[i].amount);
+            }
+            if (affixes != null)
+            {
+                for (int i = 0; i < affixes.Count; i++)
+                    if (affixes[i] != null && affixes[i].TryGetElementalResistance(out var el, out float frac))
+                        Add(el, frac);
+            }
+
+            var list = new List<ElementalResistanceBonus>(totals.Count);
+            foreach (var el in ElementTypes.All)
+                if (totals.TryGetValue(el, out float val) && Math.Abs(val) >= 1e-6f)
+                    list.Add(new ElementalResistanceBonus(el, val));
+            return list;
+        }
+
         public int CalculateSellValue()
         {
             var def = Definition;
@@ -379,6 +424,8 @@ namespace Obscure
                 magicDefense = EffectiveMagicDefense,
                 abilityBonuses = EffectiveAbilityBonuses,
                 modifiers = GetAllModifiers().ToArray(),
+                elementalResistances = GetAllElementalResistances().ToArray(),
+                affinities = def.affinities,
                 restrictions = def.restrictions,
                 equipmentLevel = level,
                 maxUpgradeLevel = def.maxUpgradeLevel,

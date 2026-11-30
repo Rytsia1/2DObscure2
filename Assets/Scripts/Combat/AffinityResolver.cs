@@ -55,8 +55,9 @@ namespace Obscure
         public static float DamageMultiplier(Effectiveness eff) => Affinities.Multiplier(eff);
 
         // Resolves raw affinity (ignoring Null Break) for a Combatant and legacy Element.
-        // Checks AffinityProfile first, falling back to legacy Affinities when AffinityProfile is Normal
-        // (so runtime edits to either model stay consistent).
+        // For players on the 8 elemental channels: special overrides (Reflect > Drain > Immune) take priority,
+        // otherwise unified ElementalResistances classifies Weak (<= -25%) / Resist (>= +25%) / Neutral.
+        // For enemies (and Physical): checks AffinityProfile first, falling back to legacy Affinities.
         public static Effectiveness GetRaw(Combatant target, Element element)
         {
             if (target == null) return Effectiveness.Neutral;
@@ -74,6 +75,25 @@ namespace Obscure
                 }
             }
 
+            if (target.IsPlayer && element != Element.Physical)
+            {
+                var profileEff = ToEffectiveness(fromProfile);
+                if (profileEff == Effectiveness.Reflect || profileEff == Effectiveness.Drain || profileEff == Effectiveness.Immune)
+                    return profileEff;
+
+                var legacyEff = target.Affinities != null ? target.Affinities.Against(element) : Effectiveness.Neutral;
+                if (legacyEff == Effectiveness.Reflect || legacyEff == Effectiveness.Drain || legacyEff == Effectiveness.Immune)
+                    return legacyEff;
+
+                if (target.ElementalResistances != null)
+                {
+                    var mapped = ElementTypes.FromLegacyElement(element);
+                    if (mapped.IsValidElement())
+                        return target.ElementalResistances.ClassifyEffectiveness(mapped);
+                }
+                return Effectiveness.Neutral;
+            }
+
             if (fromProfile != AffinityType.Normal)
                 return ToEffectiveness(fromProfile);
 
@@ -87,6 +107,23 @@ namespace Obscure
             if (raw == Effectiveness.Immune && target?.NullBreak != null && IsNullBroken(target.NullBreak, element))
                 return Effectiveness.Neutral;
             return raw;
+        }
+
+        // Single damage multiplier for Battle.Deal & ResolveReflect (avoids double-multiplying player affinity + % resistance).
+        public static float GetDamageMultiplier(Combatant target, Element element, out Effectiveness eff)
+        {
+            eff = Get(target, element);
+            if (eff == Effectiveness.Immune || eff == Effectiveness.Drain || eff == Effectiveness.Reflect)
+                return 0f;
+
+            if (target != null && target.IsPlayer && element != Element.Physical && target.ElementalResistances != null)
+            {
+                var mapped = ElementTypes.FromLegacyElement(element);
+                if (mapped.IsValidElement())
+                    return Math.Max(0f, 1f - target.ElementalResistances.GetFinalResistance(mapped));
+            }
+
+            return DamageMultiplier(eff);
         }
 
         public static AffinityType GetAffinityType(Combatant target, Element element) =>
