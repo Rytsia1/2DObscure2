@@ -274,7 +274,7 @@ namespace Obscure
                     resPct = ally.ElementalResistances.GetFinalResistance(mapped) * 100f;
                 string tag = EnemyCodex.FormatEffectivenessTag(eff);
                 bool isSpecial = eff == Effectiveness.Immune || eff == Effectiveness.Drain || eff == Effectiveness.Reflect;
-                string lbl = !isSpecial && Math.Abs(resPct) > 0.05f
+                string lbl = !isSpecial && Mathf.Abs(resPct) > 0.05f
                     ? $"{tag} ({(resPct > 0f ? "+" : "")}{resPct:0}%)"
                     : tag;
                 view.elements.Add(new AnalysisElementRow
